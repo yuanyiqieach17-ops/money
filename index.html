@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="簡約記帳" />
-  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="theme-color" content="#F5F5F5" />
 
-  <!-- 內嵌簡易 SVG App 圖示 -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%237C9082'/%3E%3Ccircle cx='90' cy='90' r='50' fill='%23F7F5F0'/%3E%3Ctext x='90' y='108' font-size='56' text-anchor='middle' fill='%237C9082' font-family='sans-serif' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E" />
+  <!-- App 圖示 -->
+  <link rel="apple-touch-icon" href="IMG_9630.jpeg" />
 
   <!-- Tailwind CSS & Chart.js -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,14 +20,14 @@
 
   <style>
     :root {
-      --bg: #F7F5F0;
+      --bg: #F5F5F5;
       --card: #FFFFFF;
-      --primary: #7C9082; /* 鼠尾草綠 */
-      --primary-dark: #637568;
-      --accent: #B8A398;  /* 奶茶色 */
-      --text: #333333;
-      --subtext: #888888;
-      --danger: #C97A7A;
+      --primary: #1F1F1F;      /* 極簡黑 */
+      --primary-dark: #000000;
+      --accent: #737373;       /* 中性灰 */
+      --text: #171717;
+      --subtext: #737373;
+      --border: #E5E5E5;
     }
     body {
       background-color: var(--bg);
@@ -56,8 +56,8 @@
 
   <!-- 頂部標題 -->
   <header class="px-5 pt-4 pb-2 flex items-center justify-between">
-    <h1 id="page-title" class="text-xl font-bold tracking-wide text-[#333333]">總覽</h1>
-    <span id="streak-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-[#E8ECE9] text-[#5B6E60]">🔥 連續 0 天</span>
+    <h1 id="page-title" class="text-xl font-bold tracking-wide text-[#171717]">總覽</h1>
+    <span id="streak-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-[#E5E5E5] text-[#262626]">🔥 連續 0 天</span>
   </header>
 
   <main class="px-4 space-y-4">
@@ -66,124 +66,124 @@
     <section id="page-overview" class="tab-page active space-y-4">
 
       <!-- 養成小遊戲卡片（簡約倉鼠） -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between border border-[#ECE8E1]">
+      <div class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between border border-[#E5E5E5]">
         <div class="flex items-center space-x-3">
-          <div class="w-14 h-14 rounded-2xl bg-[#F4F1EA] flex items-center justify-center text-3xl pet-bounce" id="pet-emoji">🐹</div>
+          <div class="w-14 h-14 rounded-2xl bg-[#F0F0F0] flex items-center justify-center text-3xl pet-bounce" id="pet-emoji">🐹</div>
           <div>
             <div class="flex items-center space-x-2">
               <span class="font-bold text-sm" id="pet-name">布丁</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#F4F1EA] text-[#7C9082] font-semibold" id="pet-level">Lv.1</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#F0F0F0] text-[#262626] font-semibold" id="pet-level">Lv.1</span>
             </div>
-            <p class="text-xs text-[#888888] mt-0.5" id="pet-msg">今天記帳了嗎？餵我吃點瓜子吧～</p>
-            <div class="w-32 h-1.5 bg-[#ECE8E1] rounded-full mt-2 overflow-hidden">
-              <div id="pet-exp-bar" class="h-full bg-[#7C9082] rounded-full transition-all" style="width: 0%"></div>
+            <p class="text-xs text-[#737373] mt-0.5" id="pet-msg">今天記帳了嗎？餵我吃點瓜子吧～</p>
+            <div class="w-32 h-1.5 bg-[#E5E5E5] rounded-full mt-2 overflow-hidden">
+              <div id="pet-exp-bar" class="h-full bg-[#262626] rounded-full transition-all" style="width: 0%"></div>
             </div>
           </div>
         </div>
-        <button onclick="feedPet()" class="px-3 py-2 rounded-xl bg-[#F4F1EA] active:bg-[#E6E0D4] text-xs font-semibold text-[#5B6E60] flex flex-col items-center">
+        <button onclick="feedPet()" class="px-3 py-2 rounded-xl bg-[#F0F0F0] active:bg-[#E0E0E0] text-xs font-semibold text-[#171717] flex flex-col items-center">
           <span>🌻 餵食</span>
-          <span class="text-[10px] text-[#888888]" id="pet-coins">0 金幣</span>
+          <span class="text-[10px] text-[#737373]" id="pet-coins">0 金幣</span>
         </button>
       </div>
 
       <!-- 總資產卡片（不含信用卡負債） -->
-      <div class="bg-[#7C9082] text-white rounded-2xl p-5 shadow-sm">
-        <div class="text-xs opacity-85 mb-1">目前可用總資產（現金＋銀行）</div>
+      <div class="bg-[#1F1F1F] text-white rounded-2xl p-5 shadow-sm">
+        <div class="text-xs opacity-75 mb-1">目前可用總資產（現金＋銀行）</div>
         <div class="text-3xl font-bold tracking-tight" id="total-assets">$0</div>
-        <div class="mt-4 pt-3 border-t border-white/20 flex justify-between text-xs">
+        <div class="mt-4 pt-3 border-t border-white/15 flex justify-between text-xs">
           <div>
-            <span class="opacity-75">本月已支出</span>
+            <span class="opacity-65">本月已支出</span>
             <div class="font-semibold text-sm mt-0.5" id="month-expense">$0</div>
           </div>
           <div class="text-right">
-            <span class="opacity-75">本月總收入</span>
+            <span class="opacity-65">本月總收入</span>
             <div class="font-semibold text-sm mt-0.5" id="month-income">$0</div>
           </div>
         </div>
       </div>
 
       <!-- 預算進度條 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1]">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5]">
         <div class="flex justify-between text-xs mb-2">
-          <span class="font-semibold text-[#555555]">本月預算使用</span>
-          <span id="budget-text" class="text-[#888888]">$0 / $10,000</span>
+          <span class="font-semibold text-[#404040]">本月預算使用</span>
+          <span id="budget-text" class="text-[#737373]">$0 / $10,000</span>
         </div>
-        <div class="w-full h-2.5 bg-[#ECE8E1] rounded-full overflow-hidden">
-          <div id="budget-bar" class="h-full bg-[#7C9082] rounded-full transition-all" style="width: 0%"></div>
+        <div class="w-full h-2.5 bg-[#E5E5E5] rounded-full overflow-hidden">
+          <div id="budget-bar" class="h-full bg-[#262626] rounded-full transition-all" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- 信用卡負債提醒卡片 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1]">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5]">
         <div class="flex justify-between items-start">
           <div>
-            <div class="text-xs text-[#888888]">信用卡待繳負債（尚未從總資產扣除）</div>
-            <div class="text-2xl font-bold text-[#C97A7A] mt-1" id="cc-debt">$0</div>
+            <div class="text-xs text-[#737373]">信用卡待繳負債（尚未從總資產扣除）</div>
+            <div class="text-2xl font-bold text-[#171717] mt-1" id="cc-debt">$0</div>
           </div>
-          <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#FAF0F0] text-[#C97A7A] font-medium" id="cc-due-badge">每月 15 日繳費</span>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#F0F0F0] text-[#404040] font-medium" id="cc-due-badge">每月 15 日繳費</span>
         </div>
-        <button onclick="openPayCardModal()" class="mt-3 w-full py-2.5 rounded-xl bg-[#FAF0F0] active:bg-[#F2E0E0] text-[#C97A7A] text-xs font-bold transition">
+        <button onclick="openPayCardModal()" class="mt-3 w-full py-2.5 rounded-xl bg-[#F0F0F0] active:bg-[#E0E0E0] text-[#171717] text-xs font-bold transition">
           一鍵繳交卡費（從銀行扣除）
         </button>
       </div>
 
       <!-- 各帳戶餘額列表 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1]">
-        <h2 class="text-xs font-semibold text-[#888888] mb-3">各帳戶餘額</h2>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5]">
+        <h2 class="text-xs font-semibold text-[#737373] mb-3">各帳戶餘額</h2>
         <div id="accounts-overview-list" class="space-y-2.5"></div>
       </div>
     </section>
 
     <!-- ==================== 頁面 2：記帳 ==================== -->
     <section id="page-add" class="tab-page space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1] space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-4">
         <!-- 切換類型 -->
-        <div class="grid grid-cols-3 gap-2 bg-[#F4F1EA] p-1 rounded-xl text-xs font-semibold">
-          <button onclick="setTxType('expense')" id="btn-type-expense" class="py-2 rounded-lg bg-white shadow-sm text-[#333333]">支出</button>
-          <button onclick="setTxType('income')" id="btn-type-income" class="py-2 rounded-lg text-[#888888]">收入</button>
-          <button onclick="setTxType('transfer')" id="btn-type-transfer" class="py-2 rounded-lg text-[#888888]">轉帳</button>
+        <div class="grid grid-cols-3 gap-2 bg-[#F0F0F0] p-1 rounded-xl text-xs font-semibold">
+          <button onclick="setTxType('expense')" id="btn-type-expense" class="py-2 rounded-lg bg-white shadow-sm text-[#171717]">支出</button>
+          <button onclick="setTxType('income')" id="btn-type-income" class="py-2 rounded-lg text-[#737373]">收入</button>
+          <button onclick="setTxType('transfer')" id="btn-type-transfer" class="py-2 rounded-lg text-[#737373]">轉帳</button>
         </div>
 
         <!-- 金額輸入 -->
         <div>
-          <label class="text-xs text-[#888888]">金額</label>
-          <div class="flex items-center border-b-2 border-[#ECE8E1] focus-within:border-[#7C9082] py-1">
-            <span class="text-2xl font-bold text-[#7C9082] mr-2">$</span>
+          <label class="text-xs text-[#737373]">金額</label>
+          <div class="flex items-center border-b-2 border-[#E5E5E5] focus-within:border-[#1F1F1F] py-1">
+            <span class="text-2xl font-bold text-[#1F1F1F] mr-2">$</span>
             <input type="number" id="tx-amount" inputmode="decimal" placeholder="0" class="w-full text-3xl font-bold outline-none bg-transparent" />
           </div>
         </div>
 
         <!-- 選擇帳戶 -->
         <div id="account-select-box">
-          <label class="text-xs text-[#888888] block mb-1.5" id="account-label">付款帳戶</label>
-          <select id="tx-account" class="w-full p-3 rounded-xl bg-[#F7F5F0] text-sm outline-none font-medium"></select>
+          <label class="text-xs text-[#737373] block mb-1.5" id="account-label">付款帳戶</label>
+          <select id="tx-account" class="w-full p-3 rounded-xl bg-[#F5F5F5] text-sm outline-none font-medium"></select>
         </div>
 
         <!-- 轉入帳戶（僅轉帳顯示） -->
         <div id="to-account-box" class="hidden">
-          <label class="text-xs text-[#888888] block mb-1.5">轉入帳戶</label>
-          <select id="tx-to-account" class="w-full p-3 rounded-xl bg-[#F7F5F0] text-sm outline-none font-medium"></select>
+          <label class="text-xs text-[#737373] block mb-1.5">轉入帳戶</label>
+          <select id="tx-to-account" class="w-full p-3 rounded-xl bg-[#F5F5F5] text-sm outline-none font-medium"></select>
         </div>
 
         <!-- 分類選擇（轉帳時隱藏） -->
         <div id="category-box">
-          <label class="text-xs text-[#888888] block mb-2">分類</label>
+          <label class="text-xs text-[#737373] block mb-2">分類</label>
           <div id="category-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
 
         <!-- 日期與備註 -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-xs text-[#888888] block mb-1">日期</label>
-            <input type="date" id="tx-date" class="w-full p-2.5 rounded-xl bg-[#F7F5F0] text-xs outline-none" />
+            <label class="text-xs text-[#737373] block mb-1">日期</label>
+            <input type="date" id="tx-date" class="w-full p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none" />
           </div>
           <div>
-            <label class="text-xs text-[#888888] block mb-1">備註</label>
-            <input type="text" id="tx-note" placeholder="買什麼呢？" class="w-full p-2.5 rounded-xl bg-[#F7F5F0] text-xs outline-none" />
+            <label class="text-xs text-[#737373] block mb-1">備註</label>
+            <input type="text" id="tx-note" placeholder="買什麼呢？" class="w-full p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none" />
           </div>
         </div>
 
-        <button onclick="saveTransaction()" class="w-full py-3.5 rounded-xl bg-[#7C9082] active:bg-[#637568] text-white font-bold text-sm shadow-sm">
+        <button onclick="saveTransaction()" class="w-full py-3.5 rounded-xl bg-[#1F1F1F] active:bg-[#000000] text-white font-bold text-sm shadow-sm">
           儲存這筆紀錄 (+10 金幣)
         </button>
       </div>
@@ -196,10 +196,10 @@
 
     <!-- ==================== 頁面 4：統計 ==================== -->
     <section id="page-stats" class="tab-page space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1]">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5]">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold">支出分類統計</h2>
-          <input type="month" id="stats-month" onchange="renderStats()" class="text-xs bg-[#F7F5F0] px-2.5 py-1.5 rounded-lg outline-none" />
+          <input type="month" id="stats-month" onchange="renderStats()" class="text-xs bg-[#F5F5F5] px-2.5 py-1.5 rounded-lg outline-none" />
         </div>
         <div class="relative h-56 flex items-center justify-center">
           <canvas id="stats-chart"></canvas>
@@ -211,55 +211,55 @@
     <!-- ==================== 頁面 5：設定 ==================== -->
     <section id="page-settings" class="tab-page space-y-4">
       <!-- 預算與信用卡設定 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1] space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
         <h2 class="text-sm font-bold">預算與信用卡設定</h2>
         <div>
-          <label class="text-xs text-[#888888]">每月預算（$）</label>
-          <input type="number" id="set-budget" class="w-full mt-1 p-2.5 rounded-xl bg-[#F7F5F0] text-sm outline-none" />
+          <label class="text-xs text-[#737373]">每月預算（$）</label>
+          <input type="number" id="set-budget" class="w-full mt-1 p-2.5 rounded-xl bg-[#F5F5F5] text-sm outline-none" />
         </div>
         <div>
-          <label class="text-xs text-[#888888]">信用卡每月繳費日（1-31）</label>
-          <input type="number" id="set-cc-due" min="1" max="31" class="w-full mt-1 p-2.5 rounded-xl bg-[#F7F5F0] text-sm outline-none" />
+          <label class="text-xs text-[#737373]">信用卡每月繳費日（1-31）</label>
+          <input type="number" id="set-cc-due" min="1" max="31" class="w-full mt-1 p-2.5 rounded-xl bg-[#F5F5F5] text-sm outline-none" />
         </div>
-        <button onclick="saveGeneralSettings()" class="w-full py-2.5 rounded-xl bg-[#7C9082] text-white text-xs font-bold">儲存設定</button>
+        <button onclick="saveGeneralSettings()" class="w-full py-2.5 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold">儲存設定</button>
       </div>
 
       <!-- 帳戶管理 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1] space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
         <h2 class="text-sm font-bold">新增帳戶</h2>
         <div class="flex space-x-2">
-          <input type="text" id="new-acc-name" placeholder="例如：郵局、街口" class="flex-1 p-2.5 rounded-xl bg-[#F7F5F0] text-xs outline-none" />
-          <input type="number" id="new-acc-bal" placeholder="初始金額" class="w-24 p-2.5 rounded-xl bg-[#F7F5F0] text-xs outline-none" />
-          <button onclick="addAccount()" class="px-3 rounded-xl bg-[#7C9082] text-white text-xs font-bold">新增</button>
+          <input type="text" id="new-acc-name" placeholder="例如：郵局、街口" class="flex-1 p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none" />
+          <input type="number" id="new-acc-bal" placeholder="初始金額" class="w-24 p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none" />
+          <button onclick="addAccount()" class="px-3 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold">新增</button>
         </div>
         <div id="settings-accounts-list" class="space-y-2 pt-2"></div>
       </div>
 
       <!-- 資料備份與還原 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#ECE8E1] space-y-2.5">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-2.5">
         <h2 class="text-sm font-bold">資料安全（本機備份）</h2>
-        <button onclick="exportJSON()" class="w-full py-2.5 rounded-xl bg-[#F4F1EA] text-[#555555] text-xs font-semibold">匯出 JSON 備份檔</button>
-        <label class="block w-full py-2.5 rounded-xl bg-[#F4F1EA] text-[#555555] text-xs font-semibold text-center cursor-pointer">
+        <button onclick="exportJSON()" class="w-full py-2.5 rounded-xl bg-[#F0F0F0] text-[#262626] text-xs font-semibold">匯出 JSON 備份檔</button>
+        <label class="block w-full py-2.5 rounded-xl bg-[#F0F0F0] text-[#262626] text-xs font-semibold text-center cursor-pointer">
           匯入 JSON 還原
           <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
         </label>
-        <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-[#F4F1EA] text-[#555555] text-xs font-semibold">匯出 CSV（Excel 可開）</button>
+        <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-[#F0F0F0] text-[#262626] text-xs font-semibold">匯出 CSV（Excel 可開）</button>
       </div>
     </section>
 
   </main>
 
   <!-- 底部導覽列 -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-[#ECE8E1] safe-bottom z-40">
-    <div class="grid grid-cols-5 h-16 items-center text-[11px] font-medium text-[#888888]">
-      <button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center space-y-0.5 text-[#7C9082]">
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-[#E5E5E5] safe-bottom z-40">
+    <div class="grid grid-cols-5 h-16 items-center text-[11px] font-medium text-[#8A8A8A]">
+      <button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center space-y-0.5 text-[#171717]">
         <span class="text-lg">🏠</span><span>總覽</span>
       </button>
       <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center space-y-0.5">
         <span class="text-lg">📄</span><span>明細</span>
       </button>
       <button onclick="switchTab('add')" id="nav-add" class="flex flex-col items-center -mt-4">
-        <div class="w-12 h-12 rounded-full bg-[#7C9082] text-white flex items-center justify-center text-2xl shadow-md">＋</div>
+        <div class="w-12 h-12 rounded-full bg-[#1F1F1F] text-white flex items-center justify-center text-2xl shadow-md">＋</div>
       </button>
       <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center space-y-0.5">
         <span class="text-lg">📊</span><span>統計</span>
@@ -271,21 +271,21 @@
   </nav>
 
   <!-- 繳交卡費彈窗 -->
-  <div id="pay-card-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 px-5">
+  <div id="pay-card-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-5">
     <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4">
       <h3 class="font-bold text-base">繳交信用卡費</h3>
-      <p class="text-xs text-[#888888]">繳費當下會從所選銀行帳戶扣款，並減少信用卡待繳負債。</p>
+      <p class="text-xs text-[#737373]">繳費當下會從所選銀行帳戶扣款，並減少信用卡待繳負債。</p>
       <div>
-        <label class="text-xs text-[#888888]">繳款帳戶</label>
-        <select id="pay-cc-from" class="w-full mt-1 p-2.5 rounded-xl bg-[#F7F5F0] text-sm outline-none"></select>
+        <label class="text-xs text-[#737373]">繳款帳戶</label>
+        <select id="pay-cc-from" class="w-full mt-1 p-2.5 rounded-xl bg-[#F5F5F5] text-sm outline-none"></select>
       </div>
       <div>
-        <label class="text-xs text-[#888888]">繳款金額</label>
-        <input type="number" id="pay-cc-amount" class="w-full mt-1 p-2.5 rounded-xl bg-[#F7F5F0] text-sm font-bold outline-none" />
+        <label class="text-xs text-[#737373]">繳款金額</label>
+        <input type="number" id="pay-cc-amount" class="w-full mt-1 p-2.5 rounded-xl bg-[#F5F5F5] text-sm font-bold outline-none" />
       </div>
       <div class="grid grid-cols-2 gap-2 pt-2">
-        <button onclick="closePayCardModal()" class="py-2.5 rounded-xl bg-[#F4F1EA] text-xs font-semibold">取消</button>
-        <button onclick="confirmPayCard()" class="py-2.5 rounded-xl bg-[#C97A7A] text-white text-xs font-bold">確認繳款</button>
+        <button onclick="closePayCardModal()" class="py-2.5 rounded-xl bg-[#F0F0F0] text-xs font-semibold">取消</button>
+        <button onclick="confirmPayCard()" class="py-2.5 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold">確認繳款</button>
       </div>
     </div>
   </div>
@@ -347,9 +347,9 @@
       document.getElementById(`page-${tab}`).classList.add('active');
       const titles = { overview: '總覽', history: '明細', add: '記一筆', stats: '統計', settings: '設定' };
       document.getElementById('page-title').textContent = titles[tab];
-      document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('text-[#7C9082]'));
+      document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('text-[#171717]'));
       const activeNav = document.getElementById(`nav-${tab}`);
-      if (activeNav && tab !== 'add') activeNav.classList.add('text-[#7C9082]');
+      if (activeNav && tab !== 'add') activeNav.classList.add('text-[#171717]');
 
       if (tab === 'overview') renderOverview();
       if (tab === 'add') renderAddForm();
@@ -383,15 +383,16 @@
       const pct = state.budget > 0 ? Math.min((mExp / state.budget) * 100, 100) : 0;
       const bar = document.getElementById('budget-bar');
       bar.style.width = `${pct}%`;
-      bar.className = 'h-full rounded-full transition-all ' + (pct >= 100 ? 'bg-[#C97A7A]' : pct >= 80 ? 'bg-[#D99B66]' : 'bg-[#7C9082]');
+      // 黑白灰階層表示預算警告
+      bar.className = 'h-full rounded-full transition-all ' + (pct >= 100 ? 'bg-[#000000]' : pct >= 80 ? 'bg-[#525252]' : 'bg-[#8A8A8A]');
       document.getElementById('budget-text').textContent = `${fmt(mExp)} / ${fmt(state.budget)}`;
 
       // 各帳戶清單
       const list = document.getElementById('accounts-overview-list');
       list.innerHTML = state.accounts.map(a => `
-        <div class="flex justify-between items-center py-1.5 border-b border-[#F4F1EA] last:border-0 text-sm">
+        <div class="flex justify-between items-center py-1.5 border-b border-[#F0F0F0] last:border-0 text-sm">
           <span class="font-medium">${a.type === 'debt' ? '💳' : '👛'} ${a.name}</span>
-          <span class="font-bold ${a.type === 'debt' ? 'text-[#C97A7A]' : 'text-[#333333]'}">${fmt(a.balance)}</span>
+          <span class="font-bold ${a.type === 'debt' ? 'text-[#525252]' : 'text-[#171717]'}">${fmt(a.balance)}</span>
         </div>
       `).join('');
 
@@ -421,7 +422,7 @@
       currentTxType = type;
       ['expense', 'income', 'transfer'].forEach(t => {
         const btn = document.getElementById(`btn-type-${t}`);
-        btn.className = t === type ? 'py-2 rounded-lg bg-white shadow-sm text-[#333333]' : 'py-2 rounded-lg text-[#888888]';
+        btn.className = t === type ? 'py-2 rounded-lg bg-white shadow-sm text-[#171717]' : 'py-2 rounded-lg text-[#737373]';
       });
       document.getElementById('to-account-box').classList.toggle('hidden', type !== 'transfer');
       document.getElementById('category-box').classList.toggle('hidden', type === 'transfer');
@@ -435,7 +436,7 @@
     function renderCategories() {
       const cats = state.categories[currentTxType] || [];
       document.getElementById('category-grid').innerHTML = cats.map(c => `
-        <button onclick="selectedCategory='${c.name}'; renderCategories();" class="py-2 rounded-xl flex flex-col items-center text-xs border ${selectedCategory === c.name ? 'bg-[#E8ECE9] border-[#7C9082] font-bold text-[#5B6E60]' : 'bg-[#F7F5F0] border-transparent text-[#666666]'}">
+        <button onclick="selectedCategory='${c.name}'; renderCategories();" class="py-2 rounded-xl flex flex-col items-center text-xs border ${selectedCategory === c.name ? 'bg-[#E5E5E5] border-[#1F1F1F] font-bold text-[#171717]' : 'bg-[#F5F5F5] border-transparent text-[#525252]'}">
           <span class="text-lg mb-0.5">${c.icon}</span>
           <span>${c.name}</span>
         </button>
@@ -543,22 +544,22 @@
     function renderHistory() {
       const list = document.getElementById('history-list');
       if (!state.transactions.length) {
-        list.innerHTML = '<div class="text-center text-xs text-[#888888] py-12">還沒有任何紀錄，快按下方 ＋ 記一筆吧！</div>';
+        list.innerHTML = '<div class="text-center text-xs text-[#737373] py-12">還沒有任何紀錄，快按下方 ＋ 記一筆吧！</div>';
         return;
       }
       list.innerHTML = state.transactions.map(t => {
         const acc = state.accounts.find(a => a.id === t.accountId);
         const sign = t.type === 'income' ? '+' : t.type === 'transfer' ? '⇄' : '-';
-        const color = t.type === 'income' ? 'text-[#7C9082]' : t.type === 'expense' || t.type === 'paycard' ? 'text-[#C97A7A]' : 'text-[#888888]';
+        const color = t.type === 'income' ? 'text-[#171717]' : t.type === 'expense' || t.type === 'paycard' ? 'text-[#525252]' : 'text-[#8A8A8A]';
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#ECE8E1] flex items-center justify-between">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E5E5E5] flex items-center justify-between">
             <div>
-              <div class="text-sm font-bold">${t.category} <span class="text-xs font-normal text-[#888888] ml-1">${t.note}</span></div>
-              <div class="text-[11px] text-[#999999] mt-0.5">${t.date} · ${acc ? acc.name : ''}</div>
+              <div class="text-sm font-bold">${t.category} <span class="text-xs font-normal text-[#737373] ml-1">${t.note}</span></div>
+              <div class="text-[11px] text-[#8A8A8A] mt-0.5">${t.date} · ${acc ? acc.name : ''}</div>
             </div>
             <div class="flex items-center space-x-3">
               <span class="font-bold text-sm ${color}">${sign}${fmt(t.amount)}</span>
-              <button onclick="deleteTx('${t.id}')" class="text-xs text-[#CCCCCC] active:text-[#C97A7A]">刪除</button>
+              <button onclick="deleteTx('${t.id}')" class="text-xs text-[#A3A3A3] active:text-[#171717]">刪除</button>
             </div>
           </div>
         `;
@@ -612,27 +613,28 @@
           labels: labels.length ? labels : ['尚無資料'],
           datasets: [{
             data: values.length ? values : [1],
-            backgroundColor: labels.length ? ['#7C9082', '#B8A398', '#8FA6CB', '#D9B99B', '#C97A7A', '#A8B5A2'] : ['#ECE8E1']
+            // 黑白灰階層圓餅圖配色
+            backgroundColor: labels.length ? ['#171717', '#404040', '#737373', '#A3A3A3', '#C7C7C7', '#E5E5E5'] : ['#E5E5E5']
           }]
         },
         options: { plugins: { legend: { display: false } }, cutout: '65%' }
       });
 
       document.getElementById('stats-breakdown').innerHTML = labels.map((l, i) => `
-        <div class="flex justify-between py-1 border-b border-[#F4F1EA]">
+        <div class="flex justify-between py-1 border-b border-[#F0F0F0]">
           <span>${l}</span>
           <span class="font-semibold">${fmt(values[i])} (${total ? Math.round((values[i] / total) * 100) : 0}%)</span>
         </div>
-      `).join('') || '<div class="text-center text-[#888888]">這個月還沒有支出紀錄</div>';
+      `).join('') || '<div class="text-center text-[#737373]">這個月還沒有支出紀錄</div>';
     }
 
     function renderSettings() {
       document.getElementById('set-budget').value = state.budget;
       document.getElementById('set-cc-due').value = state.ccDueDay;
       document.getElementById('settings-accounts-list').innerHTML = state.accounts.map(a => `
-        <div class="flex justify-between items-center text-xs bg-[#F7F5F0] p-2.5 rounded-xl">
+        <div class="flex justify-between items-center text-xs bg-[#F5F5F5] p-2.5 rounded-xl">
           <span class="font-medium">${a.name}</span>
-          <span class="text-[#888888]">${fmt(a.balance)}</span>
+          <span class="text-[#737373]">${fmt(a.balance)}</span>
         </div>
       `).join('');
     }
