@@ -8,8 +8,8 @@
   <!-- iPhone PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="簡約記帳" />
-  <meta name="theme-color" content="#F5F5F5" />
+  <meta name="apple-mobile-web-app-title" content="記帳鼠" />
+  <meta name="theme-color" content="#F5F5F5" id="meta-theme-color" />
 
   <!-- App 圖示 -->
   <link rel="apple-touch-icon" href="IMG_9630.jpeg" />
@@ -34,10 +34,9 @@
       -webkit-tap-highlight-color: transparent;
       padding-top: max(env(safe-area-inset-top), 44px);
       padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      transition: background-color 0.25s ease;
     }
-    .safe-bottom {
-      padding-bottom: env(safe-area-inset-bottom);
-    }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
     .tab-page { display: none; }
     .tab-page.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -54,17 +53,21 @@
       border: 2px solid #DC2626 !important;
       animation: pulseRed 1.5s infinite;
     }
+    .theme-primary-bg { background-color: var(--primary) !important; color: #FFFFFF !important; }
+    .theme-border { border-color: var(--primary) !important; }
+    .roulette-slot {
+      transition: transform 0.08s ease;
+    }
   </style>
 </head>
 <body class="min-h-screen select-none">
 
-  <!-- 頂部標題（已加安全距離，不跟時間/電量撞在一起） -->
+  <!-- 頂部標題 -->
   <header class="px-5 pt-2 pb-3 flex items-center justify-between">
     <h1 id="page-title" class="text-xl font-bold tracking-wide text-[#171717]">總覽</h1>
     <div class="flex items-center space-x-2">
-      <!-- 明細頁才顯示的小日曆圖示 -->
       <button id="btn-calendar-filter" onclick="openCalendarModal()" class="hidden w-8 h-8 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-sm shadow-sm active:bg-[#F0F0F0]" title="選擇日期">📅</button>
-      <span id="streak-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-[#E5E5E5] text-[#262626]">🔥 連續 0 天</span>
+      <span id="streak-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-white border border-[#E5E5E5] text-[#262626]">🔥 連續 0 天</span>
     </div>
   </header>
 
@@ -73,7 +76,7 @@
     <!-- ==================== 頁面 1：總覽 ==================== -->
     <section id="page-overview" class="tab-page active space-y-4">
 
-      <!-- 升級版：養成小遊戲卡片 -->
+      <!-- 養成小遊戲卡片（Lv.10 畢業 + 轉盤 + 收藏冊） -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3">
@@ -82,30 +85,30 @@
               <div class="flex items-center space-x-1.5">
                 <span class="font-bold text-sm" id="pet-name">布丁</span>
                 <button onclick="renamePet()" class="text-[11px] text-[#737373] active:text-[#171717]" title="改名">✏️</button>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#1F1F1F] text-white font-semibold" id="pet-level">Lv.1 / 5</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full theme-primary-bg font-semibold" id="pet-level">Lv.1 / 10</span>
               </div>
-              <p class="text-[11px] text-[#737373] mt-0.5" id="pet-msg">點我摸摸或餵食，養到 Lv.5 就能畢業！</p>
+              <p class="text-[11px] text-[#737373] mt-0.5" id="pet-msg">養到 Lv.10 畢業就能轉轉盤換下一隻！</p>
               <div class="w-36 h-1.5 bg-[#E5E5E5] rounded-full mt-1.5 overflow-hidden">
-                <div id="pet-exp-bar" class="h-full bg-[#262626] rounded-full transition-all" style="width: 0%"></div>
+                <div id="pet-exp-bar" class="h-full theme-primary-bg rounded-full transition-all" style="width: 0%"></div>
               </div>
             </div>
           </div>
           <div class="text-right">
             <div class="text-xs font-bold text-[#171717]" id="pet-coins">20 金幣</div>
-            <div class="text-[10px] text-[#737373] mt-0.5" id="pet-graduated-count">已收集 0/6</div>
+            <div class="text-[10px] text-[#737373] mt-0.5" id="pet-graduated-count">收藏 0 隻</div>
           </div>
         </div>
 
         <!-- 寵物互動按鈕列 -->
         <div class="grid grid-cols-3 gap-2 pt-1">
-          <button onclick="petPet()" class="py-2 rounded-xl bg-[#F5F5F5] active:bg-[#E5E5E5] text-[11px] font-semibold text-[#171717]">👋 摸摸 (+5經驗)</button>
+          <button id="btn-pet-pet" onclick="petPet()" class="py-2 rounded-xl bg-[#F5F5F5] active:bg-[#E5E5E5] text-[11px] font-semibold text-[#171717]">👋 摸摸 (+5經驗)</button>
           <button onclick="feedPet()" class="py-2 rounded-xl bg-[#F5F5F5] active:bg-[#E5E5E5] text-[11px] font-semibold text-[#171717]">🌻 餵食 (-10金)</button>
-          <button onclick="openPetShop()" class="py-2 rounded-xl bg-[#1F1F1F] active:bg-black text-[11px] font-semibold text-white">🛒 換寵物</button>
+          <button id="btn-pet-action" onclick="handlePetThirdBtn()" class="py-2 rounded-xl theme-primary-bg text-[11px] font-semibold">📖 收藏冊</button>
         </div>
       </div>
 
-      <!-- 總資產卡片（可切換：現金+銀行 / 僅現金 / 僅銀行） -->
-      <div class="bg-[#1F1F1F] text-white rounded-2xl p-5 shadow-sm">
+      <!-- 總資產卡片 -->
+      <div class="theme-primary-bg rounded-2xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-1">
           <div class="text-xs opacity-75" id="assets-mode-label">目前可用總資產</div>
           <select id="assets-filter" onchange="renderOverview()" class="bg-white/15 text-white text-[11px] px-2 py-1 rounded-lg outline-none">
@@ -127,20 +130,20 @@
         </div>
       </div>
 
-      <!-- 預算進度條（超支時會跳出紅色緊急特效） -->
+      <!-- 預算進度條 -->
       <div id="budget-card" class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] transition-all">
         <div class="flex justify-between items-center text-xs mb-2">
-          <span class="font-semibold text-[#404040]" id="budget-title">本月預算使用</span>
+          <span class="font-semibold text-[#404040]">本月預算使用</span>
           <span id="budget-text" class="text-[#737373] font-medium">$0 / $10,000</span>
         </div>
         <div class="w-full h-2.5 bg-[#E5E5E5] rounded-full overflow-hidden">
-          <div id="budget-bar" class="h-full bg-[#262626] rounded-full transition-all" style="width: 0%"></div>
+          <div id="budget-bar" class="h-full theme-primary-bg rounded-full transition-all" style="width: 0%"></div>
         </div>
         <p id="budget-warning" class="hidden text-[11px] font-bold text-[#DC2626] mt-2">🚨 已超過本月預算，請注意開支！</p>
       </div>
 
-      <!-- 信用卡負債提醒卡片 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5]">
+      <!-- 信用卡負債與分期卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
         <div class="flex justify-between items-start">
           <div>
             <div class="text-xs text-[#737373]">信用卡待繳負債（尚未從總資產扣除）</div>
@@ -148,9 +151,13 @@
           </div>
           <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#F0F0F0] text-[#404040] font-medium" id="cc-due-badge">每月 15 日繳費</span>
         </div>
-        <button onclick="openPayCardModal()" class="mt-3 w-full py-2.5 rounded-xl bg-[#F0F0F0] active:bg-[#E0E0E0] text-[#171717] text-xs font-bold transition">
-          一鍵繳交卡費（選擇銀行扣款）
+        <button onclick="openPayCardModal()" class="w-full py-2.5 rounded-xl bg-[#F0F0F0] active:bg-[#E0E0E0] text-[#171717] text-xs font-bold transition">
+          一鍵繳交卡費（繳完自動帶入下期分期）
         </button>
+        <div id="installment-box" class="hidden pt-2 border-t border-[#F0F0F0]">
+          <div class="text-[11px] font-semibold text-[#737373] mb-1.5">進行中的信用卡分期</div>
+          <div id="installment-list" class="space-y-1.5"></div>
+        </div>
       </div>
 
       <!-- 各帳戶餘額列表 -->
@@ -160,44 +167,54 @@
       </div>
     </section>
 
-    <!-- ==================== 頁面 2：記帳（修正日期與備註重疊） ==================== -->
+    <!-- ==================== 頁面 2：記帳 ==================== -->
     <section id="page-add" class="tab-page space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-4">
-        <!-- 切換類型 -->
         <div class="grid grid-cols-3 gap-2 bg-[#F0F0F0] p-1 rounded-xl text-xs font-semibold">
           <button onclick="setTxType('expense')" id="btn-type-expense" class="py-2 rounded-lg bg-white shadow-sm text-[#171717]">支出</button>
           <button onclick="setTxType('income')" id="btn-type-income" class="py-2 rounded-lg text-[#737373]">收入</button>
           <button onclick="setTxType('transfer')" id="btn-type-transfer" class="py-2 rounded-lg text-[#737373]">轉帳</button>
         </div>
 
-        <!-- 金額輸入 -->
         <div>
-          <label class="text-xs text-[#737373]">金額</label>
+          <label class="text-xs text-[#737373]">金額（若分期請填總金額）</label>
           <div class="flex items-center border-b-2 border-[#E5E5E5] focus-within:border-[#1F1F1F] py-1">
-            <span class="text-2xl font-bold text-[#1F1F1F] mr-2">$</span>
-            <input type="number" id="tx-amount" inputmode="decimal" placeholder="0" class="w-full text-3xl font-bold outline-none bg-transparent" />
+            <span class="text-2xl font-bold mr-2">$</span>
+            <input type="number" id="tx-amount" inputmode="decimal" placeholder="0" oninput="updateInstallmentPreview()" class="w-full text-3xl font-bold outline-none bg-transparent" />
           </div>
         </div>
 
-        <!-- 選擇帳戶 -->
         <div id="account-select-box">
           <label class="text-xs text-[#737373] block mb-1.5" id="account-label">付款帳戶</label>
-          <select id="tx-account" class="w-full p-3 rounded-xl bg-[#F5F5F5] text-sm outline-none font-medium"></select>
+          <select id="tx-account" onchange="toggleInstallmentOption()" class="w-full p-3 rounded-xl bg-[#F5F5F5] text-sm outline-none font-medium"></select>
         </div>
 
-        <!-- 轉入帳戶（僅轉帳顯示） -->
+        <!-- 信用卡分期設定 -->
+        <div id="installment-option-box" class="hidden bg-[#F5F5F5] rounded-xl p-3 space-y-2">
+          <label class="flex items-center space-x-2 text-xs font-semibold text-[#171717] cursor-pointer">
+            <input type="checkbox" id="tx-is-installment" onchange="toggleInstallmentMonths()" class="w-4 h-4 accent-[#1F1F1F]" />
+            <span>這筆消費要分期付款嗎？（定期加入每期卡費）</span>
+          </label>
+          <div id="installment-months-box" class="hidden space-y-1.5 pt-1">
+            <div class="flex items-center space-x-2">
+              <label class="text-xs text-[#737373] shrink-0">分幾期（月）</label>
+              <input type="number" id="tx-installment-months" value="12" min="2" max="60" oninput="updateInstallmentPreview()" class="w-20 p-2 rounded-lg bg-white text-xs font-bold text-center outline-none border border-[#E5E5E5]" />
+              <span class="text-xs text-[#525252]" id="installment-preview">每期約 $0</span>
+            </div>
+            <p class="text-[10px] text-[#737373]">儲存後會先將「第 1 期」加入目前待繳卡費，之後每次繳卡費後會自動加入下一期。</p>
+          </div>
+        </div>
+
         <div id="to-account-box" class="hidden">
           <label class="text-xs text-[#737373] block mb-1.5">轉入帳戶</label>
           <select id="tx-to-account" class="w-full p-3 rounded-xl bg-[#F5F5F5] text-sm outline-none font-medium"></select>
         </div>
 
-        <!-- 分類選擇（轉帳時隱藏） -->
         <div id="category-box">
           <label class="text-xs text-[#737373] block mb-2">分類</label>
           <div id="category-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- 日期與備註改成上下兩行，完全不重疊 -->
         <div class="space-y-3">
           <div>
             <label class="text-xs text-[#737373] block mb-1">日期</label>
@@ -209,39 +226,35 @@
           </div>
         </div>
 
-        <button onclick="saveTransaction()" class="w-full py-3.5 rounded-xl bg-[#1F1F1F] active:bg-black text-white font-bold text-sm shadow-sm">
+        <button onclick="saveTransaction()" class="w-full py-3.5 rounded-xl theme-primary-bg font-bold text-sm shadow-sm">
           儲存這筆紀錄 (+10 金幣)
         </button>
       </div>
     </section>
 
-    <!-- ==================== 頁面 3：明細（仿圖一分組卡片） ==================== -->
+    <!-- ==================== 頁面 3：明細 ==================== -->
     <section id="page-history" class="tab-page space-y-3">
-      <!-- 篩選狀態列 -->
-      <div id="history-filter-bar" class="hidden items-center justify-between bg-[#1F1F1F] text-white px-4 py-2 rounded-xl text-xs">
+      <div id="history-filter-bar" class="hidden items-center justify-between theme-primary-bg px-4 py-2 rounded-xl text-xs">
         <span id="history-filter-text">篩選日期：</span>
         <button onclick="clearDateFilter()" class="underline font-semibold">顯示全部</button>
       </div>
       <div id="history-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== 頁面 4：統計（仿圖二圓環圖＋雙欄卡片） ==================== -->
+    <!-- ==================== 頁面 4：統計 ==================== -->
     <section id="page-stats" class="tab-page space-y-4">
-      <!-- 切換 支出 / 收入 -->
       <div class="flex justify-center">
-        <div class="inline-grid grid-cols-2 border border-[#1F1F1F] rounded-xl overflow-hidden text-xs font-bold bg-white">
-          <button onclick="setStatsType('expense')" id="stats-tab-expense" class="px-6 py-1.5 bg-[#1F1F1F] text-white">支出</button>
+        <div class="inline-grid grid-cols-2 border-2 theme-border rounded-xl overflow-hidden text-xs font-bold bg-white">
+          <button onclick="setStatsType('expense')" id="stats-tab-expense" class="px-6 py-1.5 theme-primary-bg">支出</button>
           <button onclick="setStatsType('income')" id="stats-tab-income" class="px-6 py-1.5 text-[#171717]">收入</button>
         </div>
       </div>
 
-      <!-- 月份選擇 -->
       <div class="flex items-center justify-between px-1">
         <input type="month" id="stats-month" onchange="renderStats()" class="text-xs font-semibold bg-white border border-[#E5E5E5] px-3 py-1.5 rounded-lg outline-none" />
         <span class="text-xs text-[#737373]">全幣別 (TWD)</span>
       </div>
 
-      <!-- 圓環圖（中間顯示總支出/總收入） -->
       <div class="relative h-56 flex items-center justify-center">
         <canvas id="stats-chart"></canvas>
         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -250,13 +263,11 @@
         </div>
       </div>
 
-      <!-- 雙欄百分比卡片 -->
-      <div class="bg-white rounded-2xl p-4 border-2 border-[#1F1F1F] shadow-sm">
+      <div class="bg-white rounded-2xl p-4 border-2 theme-border shadow-sm">
         <div id="stats-legend-grid" class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs"></div>
       </div>
 
-      <!-- 支出明細卡片 -->
-      <div class="bg-white rounded-2xl border-2 border-[#1F1F1F] overflow-hidden shadow-sm">
+      <div class="bg-white rounded-2xl border-2 theme-border overflow-hidden shadow-sm">
         <div class="px-4 py-2.5 border-b border-[#E5E5E5] font-bold text-xs flex justify-between">
           <span id="stats-detail-title">支出明細</span>
           <span class="text-[#737373]">金額</span>
@@ -267,6 +278,33 @@
 
     <!-- ==================== 頁面 5：設定 ==================== -->
     <section id="page-settings" class="tab-page space-y-4">
+      <!-- 主題背景顏色切換 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
+        <h2 class="text-sm font-bold">背景與主題配色</h2>
+        <div class="grid grid-cols-5 gap-2">
+          <button onclick="setTheme('bw')" class="flex flex-col items-center space-y-1 p-2 rounded-xl border border-[#E5E5E5] active:scale-95">
+            <span class="w-6 h-6 rounded-full bg-[#1F1F1F] border border-gray-300"></span>
+            <span class="text-[10px] font-medium">極簡黑</span>
+          </button>
+          <button onclick="setTheme('beige')" class="flex flex-col items-center space-y-1 p-2 rounded-xl border border-[#E5E5E5] active:scale-95">
+            <span class="w-6 h-6 rounded-full bg-[#A68A64] border border-gray-300"></span>
+            <span class="text-[10px] font-medium">奶茶色</span>
+          </button>
+          <button onclick="setTheme('sage')" class="flex flex-col items-center space-y-1 p-2 rounded-xl border border-[#E5E5E5] active:scale-95">
+            <span class="w-6 h-6 rounded-full bg-[#6B8070] border border-gray-300"></span>
+            <span class="text-[10px] font-medium">鼠尾草</span>
+          </button>
+          <button onclick="setTheme('blue')" class="flex flex-col items-center space-y-1 p-2 rounded-xl border border-[#E5E5E5] active:scale-95">
+            <span class="w-6 h-6 rounded-full bg-[#5F748A] border border-gray-300"></span>
+            <span class="text-[10px] font-medium">霧霾藍</span>
+          </button>
+          <button onclick="setTheme('pink')" class="flex flex-col items-center space-y-1 p-2 rounded-xl border border-[#E5E5E5] active:scale-95">
+            <span class="w-6 h-6 rounded-full bg-[#B57B87] border border-gray-300"></span>
+            <span class="text-[10px] font-medium">乾燥粉</span>
+          </button>
+        </div>
+      </div>
+
       <!-- 預算與信用卡設定 -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
         <h2 class="text-sm font-bold">預算與信用卡設定</h2>
@@ -278,12 +316,12 @@
           <label class="text-xs text-[#737373]">信用卡每月繳費日（1-31）</label>
           <input type="number" id="set-cc-due" min="1" max="31" class="w-full mt-1 p-2.5 rounded-xl bg-[#F5F5F5] text-sm outline-none" />
         </div>
-        <button onclick="saveGeneralSettings()" class="w-full py-2.5 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold">儲存設定</button>
+        <button onclick="saveGeneralSettings()" class="w-full py-2.5 rounded-xl theme-primary-bg text-xs font-bold">儲存設定</button>
       </div>
 
-      <!-- 帳戶管理（新增＋移除功能） -->
+      <!-- 帳戶管理 -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
-        <h2 class="text-sm font-bold">帳戶管理</h2>
+        <h2 class="text-sm font-bold">帳戶管理（可直接修改目前金額）</h2>
         <div class="flex space-x-2">
           <input type="text" id="new-acc-name" placeholder="名稱（如郵局）" class="flex-1 p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none min-w-0" />
           <select id="new-acc-cat" class="p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none">
@@ -291,20 +329,25 @@
             <option value="cash">現金</option>
           </select>
           <input type="number" id="new-acc-bal" placeholder="金額" class="w-16 p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none" />
-          <button onclick="addAccount()" class="px-3 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold shrink-0">新增</button>
+          <button onclick="addAccount()" class="px-3 rounded-xl theme-primary-bg text-xs font-bold shrink-0">新增</button>
         </div>
         <div id="settings-accounts-list" class="space-y-2 pt-2"></div>
       </div>
 
-      <!-- 資料備份與還原 -->
+      <!-- 資料備份與重置 -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-2.5">
-        <h2 class="text-sm font-bold">資料安全（本機備份）</h2>
+        <h2 class="text-sm font-bold">資料安全（本機備份與重置）</h2>
         <button onclick="exportJSON()" class="w-full py-2.5 rounded-xl bg-[#F0F0F0] text-[#262626] text-xs font-semibold">匯出 JSON 備份檔</button>
         <label class="block w-full py-2.5 rounded-xl bg-[#F0F0F0] text-[#262626] text-xs font-semibold text-center cursor-pointer">
           匯入 JSON 還原
           <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
         </label>
         <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-[#F0F0F0] text-[#262626] text-xs font-semibold">匯出 CSV（Excel 可開）</button>
+        <div class="pt-2 border-t border-[#F0F0F0]">
+          <button onclick="resetAllData()" class="w-full py-2.5 rounded-xl bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-bold active:bg-[#FEE2E2]">
+            🗑️ 重置所有資料（恢復初始狀態）
+          </button>
+        </div>
       </div>
     </section>
 
@@ -320,7 +363,7 @@
         <span class="text-lg">📄</span><span>明細</span>
       </button>
       <button onclick="switchTab('add')" id="nav-add" class="flex flex-col items-center -mt-4">
-        <div class="w-12 h-12 rounded-full bg-[#1F1F1F] text-white flex items-center justify-center text-2xl shadow-md">＋</div>
+        <div class="w-12 h-12 rounded-full theme-primary-bg flex items-center justify-center text-2xl shadow-md">＋</div>
       </button>
       <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center space-y-0.5">
         <span class="text-lg">📊</span><span>統計</span>
@@ -335,7 +378,7 @@
   <div id="pay-card-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-5">
     <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4">
       <h3 class="font-bold text-base">繳交信用卡費</h3>
-      <p class="text-xs text-[#737373]">請選擇要用哪個銀行帳戶扣款，繳完後負債會自動減少。</p>
+      <p class="text-xs text-[#737373]">請選擇要用哪個銀行帳戶扣款；繳費後若有進行中的分期，系統會自動帶入下一期金額。</p>
       <div>
         <label class="text-xs text-[#737373]">扣款帳戶</label>
         <select id="pay-cc-from" class="w-full mt-1 p-2.5 rounded-xl bg-[#F5F5F5] text-sm outline-none"></select>
@@ -346,7 +389,7 @@
       </div>
       <div class="grid grid-cols-2 gap-2 pt-2">
         <button onclick="closePayCardModal()" class="py-2.5 rounded-xl bg-[#F0F0F0] text-xs font-semibold">取消</button>
-        <button onclick="confirmPayCard()" class="py-2.5 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold">確認繳款</button>
+        <button onclick="confirmPayCard()" class="py-2.5 rounded-xl theme-primary-bg text-xs font-bold">確認繳款</button>
       </div>
     </div>
   </div>
@@ -358,35 +401,68 @@
       <input type="date" id="calendar-pick-date" class="w-full p-3 rounded-xl bg-[#F5F5F5] text-sm outline-none box-border" />
       <div class="grid grid-cols-2 gap-2">
         <button onclick="closeCalendarModal()" class="py-2.5 rounded-xl bg-[#F0F0F0] text-xs font-semibold">取消</button>
-        <button onclick="applyDateFilter()" class="py-2.5 rounded-xl bg-[#1F1F1F] text-white text-xs font-bold">查看當天紀錄</button>
+        <button onclick="applyDateFilter()" class="py-2.5 rounded-xl theme-primary-bg text-xs font-bold">查看當天紀錄</button>
       </div>
     </div>
   </div>
 
-  <!-- 寵物商店／圖鑑彈窗 -->
-  <div id="pet-shop-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-5">
+  <!-- 寵物畢業收藏冊彈窗 -->
+  <div id="pet-collection-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-5">
     <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 max-h-[80vh] overflow-y-auto">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">寵物商店 & 圖鑑</h3>
-        <button onclick="closePetShop()" class="text-sm text-[#737373]">✕</button>
+        <h3 class="font-bold text-base">📖 寵物畢業收藏冊</h3>
+        <button onclick="closeCollectionModal()" class="text-sm text-[#737373]">✕</button>
       </div>
-      <p class="text-[11px] text-[#737373]">目前金幣：<span id="shop-coins" class="font-bold text-[#171717]">0</span>（養到 Lv.5 畢業會解鎖徽章並送 50 金幣！）</p>
-      <div id="pet-shop-list" class="grid grid-cols-2 gap-2.5 pt-1"></div>
+      <p class="text-[11px] text-[#737373]">已經成功養到 Lv.10 畢業的夥伴都會永久紀錄在這裡喔！</p>
+      <div id="pet-collection-list" class="grid grid-cols-2 gap-2.5 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- 畢業轉盤彈窗（隨機抽下一隻寵物） -->
+  <div id="pet-roulette-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 px-5">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 text-center">
+      <h3 class="font-bold text-base">🎡 畢業轉盤：迎接新夥伴！</h3>
+      <div class="w-28 h-28 mx-auto rounded-3xl bg-[#F5F5F5] border-2 theme-border flex items-center justify-center text-6xl roulette-slot" id="roulette-display">🎁</div>
+      <div class="text-sm font-bold" id="roulette-result-text">點擊下方開始轉盤！</div>
+      <button id="btn-spin-roulette" onclick="spinPetRoulette()" class="w-full py-3 rounded-xl theme-primary-bg text-sm font-bold">開始旋轉 🎡</button>
+      <button onclick="closeRouletteModal()" id="btn-close-roulette" class="hidden w-full py-2.5 rounded-xl bg-[#F0F0F0] text-xs font-semibold">關閉</button>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'minimal_ledger_v1';
+    const MAX_LEVEL = 10;
+    const EXP_PER_LEVEL = 150; // 養成長一點：每升 1 等需要 150 經驗
+
+    const THEMES = {
+      bw:    { bg: '#F5F5F5', primary: '#1F1F1F' },
+      beige: { bg: '#F7F2EB', primary: '#8C6D46' },
+      sage:  { bg: '#EFF3F0', primary: '#5A705F' },
+      blue:  { bg: '#EEF2F5', primary: '#4F657A' },
+      pink:  { bg: '#F8EFF1', primary: '#A66A77' }
+    };
+
     const PET_CATALOG = [
-      { id: 'hamster', emoji: '🐹', defaultName: '布丁', price: 0 },
-      { id: 'shiba',   emoji: '🐶', defaultName: '阿柴', price: 50 },
-      { id: 'cat',     emoji: '🐱', defaultName: '麻糬', price: 80 },
-      { id: 'rabbit',  emoji: '🐰', defaultName: '雪球', price: 100 },
-      { id: 'fox',     emoji: '🦊', defaultName: '小狐', price: 150 },
-      { id: 'penguin', emoji: '🐧', defaultName: '企鵝', price: 200 }
+      { id: 'hamster',  emoji: '🐹', defaultName: '布丁' },
+      { id: 'shiba',    emoji: '🐶', defaultName: '阿柴' },
+      { id: 'cat',      emoji: '🐱', defaultName: '麻糬' },
+      { id: 'rabbit',   emoji: '🐰', defaultName: '雪球' },
+      { id: 'fox',      emoji: '🦊', defaultName: '小狐' },
+      { id: 'penguin',  emoji: '🐧', defaultName: '企鵝' },
+      { id: 'panda',    emoji: '🐼', defaultName: '團團' },
+      { id: 'koala',    emoji: '🐨', defaultName: '樹懶' },
+      { id: 'tiger',    emoji: '🐯', defaultName: '小虎' },
+      { id: 'lion',     emoji: '🦁', defaultName: '阿獅' },
+      { id: 'frog',     emoji: '🐸', defaultName: '呱呱' },
+      { id: 'duck',     emoji: '🦆', defaultName: '鴨鴨' },
+      { id: 'owl',      emoji: '🦉', defaultName: '咕咕' },
+      { id: 'unicorn',  emoji: '🦄', defaultName: '星角' },
+      { id: 'dino',     emoji: '🦖', defaultName: '小龍' },
+      { id: 'otter',    emoji: '🦦', defaultName: '獺獺' }
     ];
 
     const DEFAULT_STATE = {
+      theme: 'bw',
       budget: 10000,
       ccDueDay: 15,
       accounts: [
@@ -406,10 +482,11 @@
         ]
       },
       transactions: [],
+      installments: [],
       pet: {
-        coins: 20, exp: 0, level: 1, streak: 0, lastDate: '',
+        coins: 20, exp: 0, level: 1, streak: 0, lastDate: '', lastPetDate: '',
         currentId: 'hamster', name: '布丁',
-        unlocked: ['hamster'], graduated: []
+        graduatedHistory: [] // { id, emoji, name, date }
       }
     };
 
@@ -419,17 +496,18 @@
     let statsChart = null;
     let statsType = 'expense';
     let filterDate = '';
+    let isSpinning = false;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        // 向下相容舊資料欄位
         parsed.pet = { ...DEFAULT_STATE.pet, ...(parsed.pet || {}) };
-        if (!parsed.pet.unlocked) parsed.pet.unlocked = ['hamster'];
-        if (!parsed.pet.graduated) parsed.pet.graduated = [];
+        if (!parsed.pet.graduatedHistory) parsed.pet.graduatedHistory = [];
         if (!parsed.pet.currentId) parsed.pet.currentId = 'hamster';
+        if (!parsed.installments) parsed.installments = [];
+        if (!parsed.theme) parsed.theme = 'bw';
         parsed.accounts = (parsed.accounts || DEFAULT_STATE.accounts).map(a => ({
           ...a,
           subType: a.subType || (a.type === 'debt' ? 'debt' : (a.name.includes('現金') || a.name.includes('錢包') ? 'cash' : 'bank'))
@@ -444,9 +522,22 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function fmt(n) {
-      return '$' + Number(n || 0).toLocaleString();
+    function applyTheme() {
+      const t = THEMES[state.theme] || THEMES.bw;
+      document.documentElement.style.setProperty('--bg', t.bg);
+      document.documentElement.style.setProperty('--primary', t.primary);
+      document.getElementById('meta-theme-color').setAttribute('content', t.bg);
     }
+
+    function setTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      state.theme = themeKey;
+      saveState();
+      applyTheme();
+      renderStats();
+    }
+
+    function fmt(n) { return '$' + Number(n || 0).toLocaleString(); }
 
     function todayStr() {
       const d = new Date();
@@ -459,7 +550,7 @@
       return days[d.getDay()] || '';
     }
 
-    function getCatIcon(name, type) {
+    function getCatIcon(name) {
       const list = [...(state.categories.expense || []), ...(state.categories.income || [])];
       const f = list.find(c => c.name === name);
       if (f) return f.icon;
@@ -504,6 +595,19 @@
       document.getElementById('cc-debt').textContent = fmt(ccDebt);
       document.getElementById('cc-due-badge').textContent = `每月 ${state.ccDueDay} 日繳費`;
 
+      const instBox = document.getElementById('installment-box');
+      if (state.installments.length > 0) {
+        instBox.classList.remove('hidden');
+        document.getElementById('installment-list').innerHTML = state.installments.map(ins => `
+          <div class="flex justify-between items-center text-[11px] bg-[#F5F5F5] px-2.5 py-1.5 rounded-lg">
+            <span>${ins.name} <span class="text-[#737373]">(剩 ${ins.remainingMonths} 期)</span></span>
+            <span class="font-bold">每期 ${fmt(ins.monthlyAmount)}</span>
+          </div>
+        `).join('');
+      } else {
+        instBox.classList.add('hidden');
+      }
+
       const curMonth = todayStr().slice(0, 7);
       let mExp = 0, mInc = 0;
       state.transactions.forEach(t => {
@@ -516,7 +620,6 @@
       document.getElementById('month-expense').textContent = fmt(mExp);
       document.getElementById('month-income').textContent = fmt(mInc);
 
-      // 預算超支特效
       const rawPct = state.budget > 0 ? (mExp / state.budget) * 100 : 0;
       const pct = Math.min(rawPct, 100);
       const bar = document.getElementById('budget-bar');
@@ -528,18 +631,13 @@
         bar.className = 'h-full rounded-full transition-all bg-[#DC2626]';
         card.classList.add('budget-alert');
         warn.classList.remove('hidden');
-      } else if (rawPct >= 80) {
-        bar.className = 'h-full rounded-full transition-all bg-[#525252]';
-        card.classList.remove('budget-alert');
-        warn.classList.add('hidden');
       } else {
-        bar.className = 'h-full rounded-full transition-all bg-[#262626]';
+        bar.className = 'h-full rounded-full transition-all theme-primary-bg';
         card.classList.remove('budget-alert');
         warn.classList.add('hidden');
       }
       document.getElementById('budget-text').textContent = `${fmt(mExp)} / ${fmt(state.budget)}`;
 
-      // 各帳戶清單
       document.getElementById('accounts-overview-list').innerHTML = state.accounts.map(a => `
         <div class="flex justify-between items-center py-1.5 border-b border-[#F0F0F0] last:border-0 text-sm">
           <span class="font-medium">${a.type === 'debt' ? '💳' : a.subType === 'cash' ? '💵' : '🏦'} ${a.name}</span>
@@ -552,25 +650,43 @@
       document.getElementById('pet-emoji').textContent = curPet.emoji;
       document.getElementById('pet-name').textContent = state.pet.name || curPet.defaultName;
       document.getElementById('streak-badge').textContent = `🔥 連續 ${state.pet.streak} 天`;
-      document.getElementById('pet-level').textContent = state.pet.level >= 5 ? 'Lv.5 已畢業🎓' : `Lv.${state.pet.level} / 5`;
       document.getElementById('pet-coins').textContent = `${state.pet.coins} 金幣`;
-      document.getElementById('pet-graduated-count').textContent = `已畢業 ${state.pet.graduated.length}/${PET_CATALOG.length}`;
-      document.getElementById('pet-exp-bar').style.width = state.pet.level >= 5 ? '100%' : `${(state.pet.exp % 100)}%`;
-      document.getElementById('pet-msg').textContent = state.pet.level >= 5
-        ? '恭喜畢業！可以點「換寵物」養下一隻喔～'
-        : (state.pet.lastDate === todayStr() ? '今天已記帳，牠超開心的！' : '記一筆拿金幣，點我也能互動喔！');
+      document.getElementById('pet-graduated-count').textContent = `收藏 ${state.pet.graduatedHistory.length} 隻`;
+
+      const isGrad = state.pet.level >= MAX_LEVEL;
+      document.getElementById('pet-level').textContent = isGrad ? `Lv.${MAX_LEVEL} 已畢業🎓` : `Lv.${state.pet.level} / ${MAX_LEVEL}`;
+      document.getElementById('pet-exp-bar').style.width = isGrad ? '100%' : `${((state.pet.exp % EXP_PER_LEVEL) / EXP_PER_LEVEL) * 100}%`;
+
+      const petBtn = document.getElementById('btn-pet-pet');
+      const alreadyPet = state.pet.lastPetDate === todayStr();
+      petBtn.textContent = alreadyPet ? '✅ 今天摸過囉' : '👋 摸摸 (+5經驗)';
+      petBtn.className = alreadyPet
+        ? 'py-2 rounded-xl bg-[#E5E5E5] text-[11px] font-semibold text-[#8A8A8A]'
+        : 'py-2 rounded-xl bg-[#F5F5F5] active:bg-[#E5E5E5] text-[11px] font-semibold text-[#171717]';
+
+      const actionBtn = document.getElementById('btn-pet-action');
+      actionBtn.textContent = isGrad ? '🎡 轉盤換新' : '📖 收藏冊';
+
+      document.getElementById('pet-msg').textContent = isGrad
+        ? '畢業囉！快點「轉盤換新」抽下一隻夥伴！'
+        : (state.pet.lastDate === todayStr() ? '今天已記帳，牠超開心的！' : '養到 Lv.10 就能畢業並轉轉盤喔！');
     }
 
     function addPetExp(amount) {
-      if (state.pet.level >= 5) return;
+      if (state.pet.level >= MAX_LEVEL) return;
       state.pet.exp += amount;
-      const newLv = Math.min(5, Math.floor(state.pet.exp / 100) + 1);
+      const newLv = Math.min(MAX_LEVEL, Math.floor(state.pet.exp / EXP_PER_LEVEL) + 1);
       if (newLv > state.pet.level) {
         state.pet.level = newLv;
-        if (newLv === 5 && !state.pet.graduated.includes(state.pet.currentId)) {
-          state.pet.graduated.push(state.pet.currentId);
-          state.pet.coins += 50;
-          alert(`🎓 恭喜！「${state.pet.name}」養到 Lv.5 畢業了！獲得 50 金幣獎勵，快去換下一隻寵物吧！`);
+        if (newLv === MAX_LEVEL) {
+          const curPet = PET_CATALOG.find(p => p.id === state.pet.currentId) || PET_CATALOG[0];
+          state.pet.graduatedHistory.unshift({
+            id: curPet.id,
+            emoji: curPet.emoji,
+            name: state.pet.name || curPet.defaultName,
+            date: todayStr()
+          });
+          alert(`🎓 恭喜！「${state.pet.name}」養到 Lv.${MAX_LEVEL} 畢業了！已經收進你的收藏冊，現在可以轉轉盤抽下一隻寵物囉！`);
         }
       }
       saveState();
@@ -578,18 +694,26 @@
     }
 
     function petPet() {
+      const today = todayStr();
+      if (state.pet.lastPetDate === today) {
+        alert('今天已經摸過頭囉！明天再來摸牠吧～');
+        return;
+      }
+      state.pet.lastPetDate = today;
       addPetExp(5);
-      document.getElementById('pet-msg').textContent = '呼嚕嚕～好舒服 (+5 經驗)';
     }
 
     function feedPet() {
+      if (state.pet.level >= MAX_LEVEL) {
+        alert('已經畢業囉！快點「轉盤換新」抽下一隻寵物吧！');
+        return;
+      }
       if (state.pet.coins < 10) {
         alert('金幣不足！記一筆記帳就能獲得 10 金幣喔。');
         return;
       }
       state.pet.coins -= 10;
       addPetExp(35);
-      document.getElementById('pet-msg').textContent = '好好吃！(+35 經驗)';
     }
 
     function renamePet() {
@@ -601,48 +725,89 @@
       }
     }
 
-    function openPetShop() {
-      document.getElementById('shop-coins').textContent = state.pet.coins;
-      document.getElementById('pet-shop-list').innerHTML = PET_CATALOG.map(p => {
-        const owned = state.pet.unlocked.includes(p.id);
-        const active = state.pet.currentId === p.id;
-        const grad = state.pet.graduated.includes(p.id);
-        return `
-          <div class="p-3 rounded-2xl border ${active ? 'border-[#1F1F1F] bg-[#F5F5F5]' : 'border-[#E5E5E5] bg-white'} flex flex-col items-center text-center">
-            <div class="text-3xl mb-1">${p.emoji}</div>
-            <div class="text-xs font-bold">${p.defaultName} ${grad ? '🎓' : ''}</div>
-            <button onclick="selectOrBuyPet('${p.id}')" class="mt-2 w-full py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-[#E5E5E5] text-[#737373]' : 'bg-[#1F1F1F] text-white'}">
-              ${active ? '目前飼養' : owned ? '切換' : `解鎖 ${p.price}金`}
-            </button>
+    function handlePetThirdBtn() {
+      if (state.pet.level >= MAX_LEVEL) {
+        openRouletteModal();
+      } else {
+        openCollectionModal();
+      }
+    }
+
+    // 寵物畢業收藏冊
+    function openCollectionModal() {
+      const list = document.getElementById('pet-collection-list');
+      if (!state.pet.graduatedHistory.length) {
+        list.innerHTML = '<div class="col-span-2 text-center text-xs text-[#737373] py-8">目前還沒有畢業的寵物，加油養到 Lv.10 吧！</div>';
+      } else {
+        list.innerHTML = state.pet.graduatedHistory.map(g => `
+          <div class="p-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] flex flex-col items-center text-center">
+            <div class="text-3xl mb-1">${g.emoji}</div>
+            <div class="text-xs font-bold">${g.name} 🎓</div>
+            <div class="text-[10px] text-[#737373] mt-0.5">${g.date} 畢業</div>
           </div>
-        `;
-      }).join('');
-      document.getElementById('pet-shop-modal').classList.remove('hidden');
-      document.getElementById('pet-shop-modal').classList.add('flex');
+        `).join('');
+      }
+      document.getElementById('pet-collection-modal').classList.remove('hidden');
+      document.getElementById('pet-collection-modal').classList.add('flex');
     }
 
-    function closePetShop() {
-      document.getElementById('pet-shop-modal').classList.add('hidden');
-      document.getElementById('pet-shop-modal').classList.remove('flex');
+    function closeCollectionModal() {
+      document.getElementById('pet-collection-modal').classList.add('hidden');
+      document.getElementById('pet-collection-modal').classList.remove('flex');
     }
 
-    function selectOrBuyPet(id) {
-      const p = PET_CATALOG.find(x => x.id === id);
-      if (!p) return;
-      if (!state.pet.unlocked.includes(id)) {
-        if (state.pet.coins < p.price) { alert('金幣不足！'); return; }
-        state.pet.coins -= p.price;
-        state.pet.unlocked.push(id);
-      }
-      if (state.pet.currentId !== id) {
-        state.pet.currentId = id;
-        state.pet.name = p.defaultName;
-        state.pet.exp = 0;
-        state.pet.level = state.pet.graduated.includes(id) ? 5 : 1;
-      }
-      saveState();
-      closePetShop();
+    // 畢業轉盤
+    function openRouletteModal() {
+      document.getElementById('roulette-display').textContent = '🎁';
+      document.getElementById('roulette-result-text').textContent = '點擊下方開始轉盤，隨機迎接下一隻夥伴！';
+      document.getElementById('btn-spin-roulette').classList.remove('hidden');
+      document.getElementById('btn-spin-roulette').disabled = false;
+      document.getElementById('btn-close-roulette').classList.add('hidden');
+      document.getElementById('pet-roulette-modal').classList.remove('hidden');
+      document.getElementById('pet-roulette-modal').classList.add('flex');
+    }
+
+    function closeRouletteModal() {
+      document.getElementById('pet-roulette-modal').classList.add('hidden');
+      document.getElementById('pet-roulette-modal').classList.remove('flex');
       renderOverview();
+    }
+
+    function spinPetRoulette() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById('btn-spin-roulette').disabled = true;
+      const display = document.getElementById('roulette-display');
+      const resultText = document.getElementById('roulette-result-text');
+
+      let count = 0;
+      const totalTicks = 22;
+      const timer = setInterval(() => {
+        const rand = PET_CATALOG[Math.floor(Math.random() * PET_CATALOG.length)];
+        display.textContent = rand.emoji;
+        count++;
+        if (count >= totalTicks) {
+          clearInterval(timer);
+          // 優先抽還沒畢業過的，如果全部都畢業過就全部隨機
+          const gradIds = state.pet.graduatedHistory.map(g => g.id);
+          const pool = PET_CATALOG.filter(p => !gradIds.includes(p.id));
+          const finalPool = pool.length ? pool : PET_CATALOG;
+          const winner = finalPool[Math.floor(Math.random() * finalPool.length)];
+
+          display.textContent = winner.emoji;
+          resultText.textContent = `恭喜抽到「${winner.defaultName}」${winner.emoji}！`;
+
+          state.pet.currentId = winner.id;
+          state.pet.name = winner.defaultName;
+          state.pet.exp = 0;
+          state.pet.level = 1;
+          saveState();
+
+          isSpinning = false;
+          document.getElementById('btn-spin-roulette').classList.add('hidden');
+          document.getElementById('btn-close-roulette').classList.remove('hidden');
+        }
+      }, 90);
     }
 
     function setTxType(type) {
@@ -658,12 +823,36 @@
         selectedCategory = state.categories[type][0].name;
         renderCategories();
       }
+      toggleInstallmentOption();
+    }
+
+    function toggleInstallmentOption() {
+      const accId = document.getElementById('tx-account').value;
+      const acc = state.accounts.find(a => a.id === accId);
+      const show = currentTxType === 'expense' && acc && acc.type === 'debt';
+      document.getElementById('installment-option-box').classList.toggle('hidden', !show);
+      if (!show) {
+        document.getElementById('tx-is-installment').checked = false;
+        toggleInstallmentMonths();
+      }
+    }
+
+    function toggleInstallmentMonths() {
+      const checked = document.getElementById('tx-is-installment').checked;
+      document.getElementById('installment-months-box').classList.toggle('hidden', !checked);
+      updateInstallmentPreview();
+    }
+
+    function updateInstallmentPreview() {
+      const total = Number(document.getElementById('tx-amount').value) || 0;
+      const months = Math.max(2, Number(document.getElementById('tx-installment-months').value) || 12);
+      document.getElementById('installment-preview').textContent = `每期約 ${fmt(Math.round(total / months))}`;
     }
 
     function renderCategories() {
       const cats = state.categories[currentTxType] || [];
       document.getElementById('category-grid').innerHTML = cats.map(c => `
-        <button onclick="selectedCategory='${c.name}'; renderCategories();" class="py-2 rounded-xl flex flex-col items-center text-xs border ${selectedCategory === c.name ? 'bg-[#E5E5E5] border-[#1F1F1F] font-bold text-[#171717]' : 'bg-[#F5F5F5] border-transparent text-[#525252]'}">
+        <button onclick="selectedCategory='${c.name}'; renderCategories();" class="py-2 rounded-xl flex flex-col items-center text-xs border ${selectedCategory === c.name ? 'bg-[#E5E5E5] theme-border font-bold text-[#171717]' : 'bg-[#F5F5F5] border-transparent text-[#525252]'}">
           <span class="text-lg mb-0.5">${c.icon}</span>
           <span>${c.name}</span>
         </button>
@@ -676,6 +865,7 @@
       document.getElementById('tx-account').innerHTML = opts;
       document.getElementById('tx-to-account').innerHTML = opts;
       renderCategories();
+      toggleInstallmentOption();
     }
 
     function saveTransaction() {
@@ -684,13 +874,37 @@
       const note = document.getElementById('tx-note').value.trim();
       const accountId = document.getElementById('tx-account').value;
       const toAccountId = document.getElementById('tx-to-account').value;
+      const isInst = document.getElementById('tx-is-installment').checked;
 
       if (!amount || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       const acc = state.accounts.find(a => a.id === accountId);
 
+      let recordAmount = amount;
+      let recordNote = note;
+
       if (currentTxType === 'expense') {
-        if (acc.type === 'debt') acc.balance += amount;
-        else acc.balance -= amount;
+        if (acc.type === 'debt') {
+          if (isInst) {
+            const months = Math.max(2, Number(document.getElementById('tx-installment-months').value) || 12);
+            const monthlyAmt = Math.round(amount / months);
+            recordAmount = monthlyAmt;
+            recordNote = `${note || selectedCategory} (第1/${months}期)`;
+            acc.balance += monthlyAmt;
+            state.installments.push({
+              id: 'ins_' + Date.now(),
+              name: note || selectedCategory,
+              category: selectedCategory,
+              accountId: acc.id,
+              totalMonths: months,
+              remainingMonths: months - 1,
+              monthlyAmount: monthlyAmt
+            });
+          } else {
+            acc.balance += amount;
+          }
+        } else {
+          acc.balance -= amount;
+        }
       } else if (currentTxType === 'income') {
         if (acc.type === 'debt') acc.balance -= amount;
         else acc.balance += amount;
@@ -705,9 +919,9 @@
       state.transactions.unshift({
         id: Date.now().toString(),
         type: currentTxType,
-        amount,
+        amount: recordAmount,
         date,
-        note,
+        note: recordNote,
         accountId,
         toAccountId: currentTxType === 'transfer' ? toAccountId : null,
         category: currentTxType === 'transfer' ? '轉帳' : selectedCategory
@@ -723,6 +937,7 @@
       saveState();
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
+      document.getElementById('tx-is-installment').checked = false;
       switchTab('overview');
     }
 
@@ -763,12 +978,35 @@
         category: '卡費'
       });
 
+      let addedCount = 0;
+      const remainingInst = [];
+      state.installments.forEach(ins => {
+        if (ins.remainingMonths > 0) {
+          cc.balance += ins.monthlyAmount;
+          const nextNum = ins.totalMonths - ins.remainingMonths + 1;
+          state.transactions.unshift({
+            id: Date.now().toString() + '_' + addedCount,
+            type: 'expense',
+            amount: ins.monthlyAmount,
+            date: todayStr(),
+            note: `${ins.name} (第${nextNum}/${ins.totalMonths}期)`,
+            accountId: cc.id,
+            toAccountId: null,
+            category: ins.category
+          });
+          ins.remainingMonths -= 1;
+          addedCount++;
+          if (ins.remainingMonths > 0) remainingInst.push(ins);
+        }
+      });
+      state.installments = remainingInst;
+
       saveState();
       closePayCardModal();
       renderOverview();
+      if (addedCount > 0) alert(`繳款完成！已自動把 ${addedCount} 筆分期的下一期加進新的信用卡待繳金額中。`);
     }
 
-    // 小日曆篩選
     function openCalendarModal() {
       document.getElementById('calendar-pick-date').value = filterDate || todayStr();
       document.getElementById('calendar-modal').classList.remove('hidden');
@@ -788,7 +1026,6 @@
       renderHistory();
     }
 
-    // 仿圖一：日期分組卡片明細
     function renderHistory() {
       const filterBar = document.getElementById('history-filter-bar');
       if (filterDate) {
@@ -807,7 +1044,6 @@
         return;
       }
 
-      // 依日期分組
       const groups = {};
       filtered.forEach(t => {
         if (!groups[t.date]) groups[t.date] = [];
@@ -828,7 +1064,7 @@
           return `
             <div class="flex items-center justify-between py-3 px-4 border-t border-[#F0F0F0]">
               <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-full bg-[#F5F5F5] flex items-center justify-center text-lg">${getCatIcon(t.category, t.type)}</div>
+                <div class="w-9 h-9 rounded-full bg-[#F5F5F5] flex items-center justify-center text-lg">${getCatIcon(t.category)}</div>
                 <div>
                   <div class="text-sm font-bold">${t.note || t.category}</div>
                   <div class="text-[11px] text-[#8A8A8A]">${t.category} · ${acc ? acc.name : ''}</div>
@@ -843,7 +1079,7 @@
         }).join('');
 
         return `
-          <div class="bg-white rounded-2xl border-2 border-[#1F1F1F] overflow-hidden shadow-sm">
+          <div class="bg-white rounded-2xl border-2 theme-border overflow-hidden shadow-sm">
             <div class="flex justify-between items-center px-4 py-2.5 font-bold text-xs bg-[#FAFAFA]">
               <span>${d.replace(/-/g, '/')} ${getWeekday(d)}</span>
               <span class="${net >= 0 ? 'text-[#171717]' : 'text-[#525252]'}">$${net.toLocaleString()}</span>
@@ -877,11 +1113,10 @@
       renderHistory();
     }
 
-    // 仿圖二：統計圓環圖
     function setStatsType(t) {
       statsType = t;
-      document.getElementById('stats-tab-expense').className = t === 'expense' ? 'px-6 py-1.5 bg-[#1F1F1F] text-white' : 'px-6 py-1.5 text-[#171717]';
-      document.getElementById('stats-tab-income').className = t === 'income' ? 'px-6 py-1.5 bg-[#1F1F1F] text-white' : 'px-6 py-1.5 text-[#171717]';
+      document.getElementById('stats-tab-expense').className = t === 'expense' ? 'px-6 py-1.5 theme-primary-bg' : 'px-6 py-1.5 text-[#171717]';
+      document.getElementById('stats-tab-income').className = t === 'income' ? 'px-6 py-1.5 theme-primary-bg' : 'px-6 py-1.5 text-[#171717]';
       renderStats();
     }
 
@@ -905,7 +1140,8 @@
       const labels = entries.map(e => e[0]);
       const values = entries.map(e => e[1]);
       const total = values.reduce((a, b) => a + b, 0);
-      const palette = ['#171717', '#404040', '#666666', '#8C8C8C', '#B3B3B3', '#D4D4D4'];
+      const themePrimary = (THEMES[state.theme] || THEMES.bw).primary;
+      const palette = [themePrimary, '#404040', '#666666', '#8C8C8C', '#B3B3B3', '#D4D4D4'];
 
       document.getElementById('stats-center-label').textContent = statsType === 'expense' ? '總支出' : '總收入';
       document.getElementById('stats-center-total').textContent = fmt(total);
@@ -920,7 +1156,7 @@
           datasets: [{
             data: values.length ? values : [1],
             backgroundColor: labels.length ? labels.map((_, i) => palette[i % palette.length]) : ['#E5E5E5'],
-            borderColor: '#1F1F1F',
+            borderColor: themePrimary,
             borderWidth: labels.length ? 2 : 0
           }]
         },
@@ -943,7 +1179,7 @@
         ? labels.map((l, i) => `
           <div class="flex justify-between items-center py-3">
             <div class="flex items-center space-x-2.5">
-              <span class="text-lg">${getCatIcon(l, statsType)}</span>
+              <span class="text-lg">${getCatIcon(l)}</span>
               <span class="font-bold text-sm">${l}</span>
             </div>
             <span class="font-bold text-sm">${fmt(values[i])}</span>
@@ -959,11 +1195,25 @@
         <div class="flex justify-between items-center text-xs bg-[#F5F5F5] p-2.5 rounded-xl">
           <span class="font-medium">${a.type === 'debt' ? '💳' : a.subType === 'cash' ? '💵' : '🏦'} ${a.name}</span>
           <div class="flex items-center space-x-3">
-            <span class="text-[#737373] font-semibold">${fmt(a.balance)}</span>
+            <span class="text-[#525252] font-semibold">${fmt(a.balance)}</span>
+            <button onclick="editAccountBalance('${a.id}')" class="text-[#1F1F1F] underline font-bold">修改</button>
             <button onclick="removeAccount('${a.id}')" class="text-[#DC2626] font-bold">移除</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function editAccountBalance(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      const val = prompt(`直接修改「${acc.name}」的目前金額（不用記假帳）：`, acc.balance);
+      if (val === null || val.trim() === '') return;
+      const num = Number(val);
+      if (isNaN(num)) { alert('請輸入正確的數字！'); return; }
+      acc.balance = num;
+      saveState();
+      renderSettings();
+      renderOverview();
     }
 
     function removeAccount(id) {
@@ -994,6 +1244,17 @@
       renderSettings();
     }
 
+    // 重置所有資料（二次確認）
+    function resetAllData() {
+      if (!confirm('確定要重置所有資料嗎？（所有記帳紀錄、帳戶與寵物收藏都會被清除！）')) return;
+      if (!confirm('再次確認：刪除後無法復原，真的要全部清空嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      applyTheme();
+      alert('已重置為初始狀態！');
+      switchTab('overview');
+    }
+
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1010,6 +1271,7 @@
         try {
           state = JSON.parse(ev.target.result);
           saveState();
+          applyTheme();
           alert('還原成功！');
           renderOverview();
         } catch {
@@ -1033,6 +1295,7 @@
     }
 
     // 初始化
+    applyTheme();
     renderOverview();
   </script>
 </body>
