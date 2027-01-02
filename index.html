@@ -8,7 +8,7 @@
   <!-- iPhone PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="記帳買保時捷" />
+  <meta name="apple-mobile-web-app-title" content="簡約記帳" />
   <meta name="theme-color" content="#F5F5F5" id="meta-theme-color" />
 
   <!-- App 圖示 -->
@@ -332,6 +332,21 @@
           <button onclick="addAccount()" class="px-3 rounded-xl theme-primary-bg text-xs font-bold shrink-0">新增</button>
         </div>
         <div id="settings-accounts-list" class="space-y-2 pt-2"></div>
+      </div>
+
+      <!-- 分類管理 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E5E5E5] space-y-3">
+        <h2 class="text-sm font-bold">分類管理（支出 / 收入）</h2>
+        <div class="flex space-x-2">
+          <select id="new-cat-type" class="p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none">
+            <option value="expense">支出</option>
+            <option value="income">收入</option>
+          </select>
+          <input type="text" id="new-cat-icon" placeholder="圖示如🧋" maxlength="2" class="w-16 p-2.5 rounded-xl bg-[#F5F5F5] text-xs text-center outline-none" />
+          <input type="text" id="new-cat-name" placeholder="名稱如飲料、早餐" class="flex-1 p-2.5 rounded-xl bg-[#F5F5F5] text-xs outline-none min-w-0" />
+          <button onclick="addCategory()" class="px-3 rounded-xl theme-primary-bg text-xs font-bold shrink-0">新增</button>
+        </div>
+        <div id="settings-categories-list" class="space-y-2 pt-1"></div>
       </div>
 
       <!-- 資料備份與重置 -->
@@ -1199,6 +1214,24 @@
           </div>
         </div>
       `).join('');
+
+      const renderCatList = (type) => state.categories[type].map((c, idx) => `
+        <span class="inline-flex items-center space-x-1 bg-[#F5F5F5] px-2.5 py-1 rounded-full text-xs">
+          <span>${c.icon} ${c.name}</span>
+          <button onclick="removeCategory('${type}', ${idx})" class="text-[#DC2626] font-bold ml-1">✕</button>
+        </span>
+      `).join('');
+
+      document.getElementById('settings-categories-list').innerHTML = `
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold text-[#737373]">支出分類</div>
+          <div class="flex flex-wrap gap-1.5">${renderCatList('expense')}</div>
+        </div>
+        <div class="space-y-1.5 pt-2">
+          <div class="text-[11px] font-semibold text-[#737373]">收入分類</div>
+          <div class="flex flex-wrap gap-1.5">${renderCatList('income')}</div>
+        </div>
+      `;
     }
 
     function editAccountBalance(id) {
@@ -1228,6 +1261,34 @@
       state.ccDueDay = Math.min(31, Math.max(1, Number(document.getElementById('set-cc-due').value) || 15));
       saveState();
       alert('設定已儲存！');
+    }
+
+    function addCategory() {
+      const type = document.getElementById('new-cat-type').value;
+      const icon = document.getElementById('new-cat-icon').value.trim() || '📌';
+      const name = document.getElementById('new-cat-name').value.trim();
+      if (!name) { alert('請輸入分類名稱'); return; }
+      if (state.categories[type].some(c => c.name === name)) {
+        alert('已經有同名的分類囉！');
+        return;
+      }
+      state.categories[type].push({ name, icon });
+      saveState();
+      document.getElementById('new-cat-icon').value = '';
+      document.getElementById('new-cat-name').value = '';
+      renderSettings();
+    }
+
+    function removeCategory(type, idx) {
+      if (state.categories[type].length <= 1) {
+        alert('至少要保留一個分類！');
+        return;
+      }
+      const c = state.categories[type][idx];
+      if (!confirm(`確定要刪除「${c.icon} ${c.name}」分類嗎？`)) return;
+      state.categories[type].splice(idx, 1);
+      saveState();
+      renderSettings();
     }
 
     function addAccount() {
