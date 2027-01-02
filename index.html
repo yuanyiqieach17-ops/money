@@ -8,7 +8,7 @@
   <!-- iPhone PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="記帳鼠" />
+  <meta name="apple-mobile-web-app-title" content="簡約記帳" />
   <meta name="theme-color" content="#F5F5F5" id="meta-theme-color" />
 
   <!-- App 圖示 -->
@@ -432,7 +432,7 @@
   <script>
     const STORAGE_KEY = 'minimal_ledger_v1';
     const MAX_LEVEL = 10;
-    const EXP_PER_LEVEL = 150; // 養成長一點：每升 1 等需要 150 經驗
+    const EXP_PER_LEVEL = 150;
 
     const THEMES = {
       bw:    { bg: '#F5F5F5', primary: '#1F1F1F' },
@@ -486,7 +486,7 @@
       pet: {
         coins: 20, exp: 0, level: 1, streak: 0, lastDate: '', lastPetDate: '',
         currentId: 'hamster', name: '布丁',
-        graduatedHistory: [] // { id, emoji, name, date }
+        graduatedHistory: []
       }
     };
 
@@ -645,7 +645,6 @@
         </div>
       `).join('');
 
-      // 寵物狀態
       const curPet = PET_CATALOG.find(p => p.id === state.pet.currentId) || PET_CATALOG[0];
       document.getElementById('pet-emoji').textContent = curPet.emoji;
       document.getElementById('pet-name').textContent = state.pet.name || curPet.defaultName;
@@ -733,7 +732,6 @@
       }
     }
 
-    // 寵物畢業收藏冊
     function openCollectionModal() {
       const list = document.getElementById('pet-collection-list');
       if (!state.pet.graduatedHistory.length) {
@@ -756,7 +754,6 @@
       document.getElementById('pet-collection-modal').classList.remove('flex');
     }
 
-    // 畢業轉盤
     function openRouletteModal() {
       document.getElementById('roulette-display').textContent = '🎁';
       document.getElementById('roulette-result-text').textContent = '點擊下方開始轉盤，隨機迎接下一隻夥伴！';
@@ -788,7 +785,6 @@
         count++;
         if (count >= totalTicks) {
           clearInterval(timer);
-          // 優先抽還沒畢業過的，如果全部都畢業過就全部隨機
           const gradIds = state.pet.graduatedHistory.map(g => g.id);
           const pool = PET_CATALOG.filter(p => !gradIds.includes(p.id));
           const finalPool = pool.length ? pool : PET_CATALOG;
@@ -859,9 +855,10 @@
       `).join('');
     }
 
+    // 「記一筆」下拉選單不顯示帳戶餘額
     function renderAddForm() {
       document.getElementById('tx-date').value = todayStr();
-      const opts = state.accounts.map(a => `<option value="${a.id}">${a.name} (${fmt(a.balance)})</option>`).join('');
+      const opts = state.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
       document.getElementById('tx-account').innerHTML = opts;
       document.getElementById('tx-to-account').innerHTML = opts;
       renderCategories();
@@ -941,12 +938,13 @@
       switchTab('overview');
     }
 
+    // 信用卡繳費彈窗：下拉選單不顯示帳戶餘額
     function openPayCardModal() {
       const cc = state.accounts.find(a => a.type === 'debt');
       if (!cc || cc.balance <= 0) { alert('目前沒有待繳的信用卡費！'); return; }
       const banks = state.accounts.filter(a => a.type === 'asset');
       if (!banks.length) { alert('請先到設定新增銀行帳戶！'); return; }
-      document.getElementById('pay-cc-from').innerHTML = banks.map(a => `<option value="${a.id}">${a.name} (${fmt(a.balance)})</option>`).join('');
+      document.getElementById('pay-cc-from').innerHTML = banks.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
       document.getElementById('pay-cc-amount').value = cc.balance;
       document.getElementById('pay-card-modal').classList.remove('hidden');
       document.getElementById('pay-card-modal').classList.add('flex');
@@ -1244,7 +1242,6 @@
       renderSettings();
     }
 
-    // 重置所有資料（二次確認）
     function resetAllData() {
       if (!confirm('確定要重置所有資料嗎？（所有記帳紀錄、帳戶與寵物收藏都會被清除！）')) return;
       if (!confirm('再次確認：刪除後無法復原，真的要全部清空嗎？')) return;
